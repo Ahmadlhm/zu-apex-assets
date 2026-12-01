@@ -12,7 +12,7 @@ The `#rooms` route reads the live, active-room inventory from `REGIST.ROOM_BUILD
 
 The view includes all active spaces, including records without a room type. The dashboard groups `LAB_ROOM_ID` 1 as classroom, 2 as laboratory, 3 as computer laboratory, and NULL/other as unspecified. Capacity is the sum for **all currently displayed spaces**, including unspecified ones with a recorded capacity.
 
-The room directory displays screen presence and type from `SCREEN_TYPE_ID` and `SCREEN_DESC`, plus camera and data show status from their 0/1 view fields. A blank screen type is shown as no screen recorded; a NULL camera or data show flag is shown as unrecorded. The client requires these fields in the ORDS response so an older handler cannot silently mislabel equipment.
+The room directory displays the screen type from `SCREEN_DESC` or `0` when blank. The `Data Show` column displays `يوجد` for `DATA_SHOW = 1` and `لا يوجد` for 0 or NULL. The camera column still distinguishes 1, 0, and NULL. The client requires these fields in the ORDS response so an older handler cannot silently mislabel equipment.
 
 ## Verification on 2026-12-01
 

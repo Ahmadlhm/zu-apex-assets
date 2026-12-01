@@ -22,10 +22,8 @@ function equipmentLabel(value: number | null) {
   if (value === 0) return 'لا'
   return 'غير مسجل'
 }
-function screenLabel(room: Room) {
-  if (room.screenTypeId !== null || room.screenTypeName) return `نعم · ${room.screenTypeName || 'النوع غير مسجل'}`
-  return 'لا توجد شاشة مسجلة'
-}
+function screenLabel(room: Room) { return room.screenTypeName || '0' }
+function dataShowLabel(value: number | null) { return value === 1 ? 'يوجد' : 'لا يوجد' }
 
 export default function RoomsApp() {
   const [rooms, setRooms] = useState<Room[] | null>(null)
@@ -177,7 +175,7 @@ export default function RoomsApp() {
 
         <section className="rooms-card rooms-table-card" aria-labelledby="rooms-table-title">
           <div className="rooms-section-head"><div><h2 id="rooms-table-title">دليل القاعات والمختبرات</h2><p>القاعات الفعّالة المطابقة للفلاتر</p></div><span className="rooms-count">{fmt.format(filtered.length)} نتيجة</span></div>
-          <div className="rooms-table-scroll"><table><thead><tr><th scope="col">رمز المكان</th><th scope="col">المبنى</th><th scope="col">النوع</th><th scope="col">السعة</th><th scope="col">الشاشة ونوعها</th><th scope="col">الكاميرا</th><th scope="col">الداتا شو</th></tr></thead><tbody>{tableRows.map(room => <tr key={room.code}><th scope="row">{room.code}</th><td>{buildingLabel(room)}</td><td><span className={`rooms-badge rooms-badge-${roomCategory(room)}`}>{room.roomTypeName || categoryLabel[roomCategory(room)]}</span></td><td>{room.capacity === null ? '—' : fmt.format(room.capacity)}</td><td>{screenLabel(room)}</td><td>{equipmentLabel(room.camera)}</td><td>{equipmentLabel(room.dataShow)}</td></tr>)}</tbody></table></div>
+          <div className="rooms-table-scroll"><table><thead><tr><th scope="col">رمز المكان</th><th scope="col">المبنى</th><th scope="col">النوع</th><th scope="col">السعة</th><th scope="col">نوع الشاشة</th><th scope="col">الكاميرا</th><th scope="col" dir="ltr">Data Show</th></tr></thead><tbody>{tableRows.map(room => <tr key={room.code}><th scope="row">{room.code}</th><td>{buildingLabel(room)}</td><td><span className={`rooms-badge rooms-badge-${roomCategory(room)}`}>{room.roomTypeName || categoryLabel[roomCategory(room)]}</span></td><td>{room.capacity === null ? '—' : fmt.format(room.capacity)}</td><td dir="ltr">{screenLabel(room)}</td><td>{equipmentLabel(room.camera)}</td><td>{dataShowLabel(room.dataShow)}</td></tr>)}</tbody></table></div>
           {!filtered.length && <p className="rooms-empty">لا توجد قاعات مطابقة للفلاتر الحالية.</p>}
           {totalPages > 1 && <div className="rooms-pagination"><span>صفحة {fmt.format(visiblePage)} من {fmt.format(totalPages)}</span><div><button type="button" disabled={visiblePage === 1} onClick={() => setPage(value => value - 1)} aria-label="الصفحة السابقة"><ChevronRight size={18} /></button><button type="button" disabled={visiblePage === totalPages} onClick={() => setPage(value => value + 1)} aria-label="الصفحة التالية"><ChevronLeft size={18} /></button></div></div>}
         </section>
