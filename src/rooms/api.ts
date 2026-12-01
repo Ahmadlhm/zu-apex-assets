@@ -5,6 +5,10 @@ export type Room = {
   buildingName: string
   roomTypeId: number | null
   roomTypeName: string
+  screenTypeId: number | null
+  screenTypeName: string
+  camera: number | null
+  dataShow: number | null
 }
 
 type OrdsRow = Record<string, unknown>
@@ -24,6 +28,9 @@ function numberOrNull(value: unknown) {
 
 function parseRoom(raw: OrdsRow): Room {
   const row = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key.toLowerCase(), value]))
+  if (!['screen_type_id', 'screen_type_name', 'camera', 'data_show'].every(key => Object.hasOwn(row, key))) {
+    throw new Error('خدمة القاعات لم تُحدّث بعد لعرض بيانات الشاشة والكاميرا والداتا شو.')
+  }
   const code = String(row.code ?? '').trim()
   if (!code) throw new Error('تحتوي استجابة القاعات على سجل بلا رمز قاعة.')
   return {
@@ -33,6 +40,10 @@ function parseRoom(raw: OrdsRow): Room {
     buildingName: String(row.building_name ?? '').trim(),
     roomTypeId: numberOrNull(row.room_type_id),
     roomTypeName: String(row.room_type_name ?? '').trim(),
+    screenTypeId: numberOrNull(row.screen_type_id),
+    screenTypeName: String(row.screen_type_name ?? '').trim(),
+    camera: numberOrNull(row.camera),
+    dataShow: numberOrNull(row.data_show),
   }
 }
 

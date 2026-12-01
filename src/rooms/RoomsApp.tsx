@@ -17,6 +17,15 @@ const pageSize = 25
 const categories: RoomCategory[] = ['classroom', 'lab', 'computer-lab', 'unspecified']
 
 function buildingKey(room: Room) { return room.buildingId === null ? 'unknown' : String(room.buildingId) }
+function equipmentLabel(value: number | null) {
+  if (value === 1) return 'نعم'
+  if (value === 0) return 'لا'
+  return 'غير مسجل'
+}
+function screenLabel(room: Room) {
+  if (room.screenTypeId !== null || room.screenTypeName) return `نعم · ${room.screenTypeName || 'النوع غير مسجل'}`
+  return 'لا توجد شاشة مسجلة'
+}
 
 export default function RoomsApp() {
   const [rooms, setRooms] = useState<Room[] | null>(null)
@@ -95,7 +104,7 @@ export default function RoomsApp() {
       (!building || buildingKey(room) === building) &&
       (!category || roomCategory(room) === category) &&
       (minimum === '' || (room.capacity !== null && room.capacity >= min)) &&
-      (!search || `${room.code} ${buildingLabel(room)} ${room.roomTypeName}`.toLocaleLowerCase('ar').includes(search))
+      (!search || `${room.code} ${buildingLabel(room)} ${room.roomTypeName} ${room.screenTypeName}`.toLocaleLowerCase('ar').includes(search))
     )
   }, [rooms, building, category, minimum, query])
 
@@ -125,7 +134,7 @@ export default function RoomsApp() {
 
     <main className="rooms-wrap rooms-main">
       <section className="rooms-toolbar" aria-label="تحديث البيانات">
-        <div><strong>مساحات الجامعة الفعّالة</strong><span>المصدر: REGIST.ROOM_BUILDING_VIEW · تحديث تلقائي عند بداية كل شهر</span></div>
+        <div><strong>مساحات الجامعة الفعّالة</strong></div>
         <div className="rooms-refresh-group">
           {updated && <span className="rooms-updated">آخر قراءة: {timeFmt.format(updated)}</span>}
           <button type="button" onClick={refreshNow} disabled={loading}><RefreshCw size={17} className={loading ? 'rooms-spinning' : ''} />{loading ? 'جارٍ التحديث' : 'تحديث الآن'}</button>
@@ -161,15 +170,14 @@ export default function RoomsApp() {
             </button>)}</div> : <p className="rooms-empty">لا توجد مبانٍ مطابقة.</p>}
           </section>
           <section className="rooms-card rooms-types" aria-labelledby="rooms-types-title">
-            <div className="rooms-section-head"><div><h2 id="rooms-types-title">تصنيف المساحات</h2><p>حسب التصنيف المسجل في المصدر</p></div></div>
+            <div className="rooms-section-head"><div><h2 id="rooms-types-title">تصنيف المساحات</h2></div></div>
             <div className="rooms-type-list">{categories.map(key => <button type="button" key={key} onClick={() => updateCategory(category === key ? '' : key)} aria-pressed={category === key}><span className={`rooms-type-dot rooms-type-${key}`} /><span>{categoryLabel[key]}</span><b>{fmt.format(categoryCounts[key])}</b></button>)}</div>
-            <p className="rooms-type-note">«غير محدد» يعني أن نوع الغرفة فارغ في الـview، ولا يُحسب ضمن القاعات أو المختبرات.</p>
           </section>
         </div>
 
         <section className="rooms-card rooms-table-card" aria-labelledby="rooms-table-title">
           <div className="rooms-section-head"><div><h2 id="rooms-table-title">دليل القاعات والمختبرات</h2><p>القاعات الفعّالة المطابقة للفلاتر</p></div><span className="rooms-count">{fmt.format(filtered.length)} نتيجة</span></div>
-          <div className="rooms-table-scroll"><table><thead><tr><th scope="col">رمز المكان</th><th scope="col">المبنى</th><th scope="col">النوع</th><th scope="col">السعة</th></tr></thead><tbody>{tableRows.map(room => <tr key={room.code}><th scope="row">{room.code}</th><td>{buildingLabel(room)}</td><td><span className={`rooms-badge rooms-badge-${roomCategory(room)}`}>{room.roomTypeName || categoryLabel[roomCategory(room)]}</span></td><td>{room.capacity === null ? '—' : fmt.format(room.capacity)}</td></tr>)}</tbody></table></div>
+          <div className="rooms-table-scroll"><table><thead><tr><th scope="col">رمز المكان</th><th scope="col">المبنى</th><th scope="col">النوع</th><th scope="col">السعة</th><th scope="col">الشاشة ونوعها</th><th scope="col">الكاميرا</th><th scope="col">الداتا شو</th></tr></thead><tbody>{tableRows.map(room => <tr key={room.code}><th scope="row">{room.code}</th><td>{buildingLabel(room)}</td><td><span className={`rooms-badge rooms-badge-${roomCategory(room)}`}>{room.roomTypeName || categoryLabel[roomCategory(room)]}</span></td><td>{room.capacity === null ? '—' : fmt.format(room.capacity)}</td><td>{screenLabel(room)}</td><td>{equipmentLabel(room.camera)}</td><td>{equipmentLabel(room.dataShow)}</td></tr>)}</tbody></table></div>
           {!filtered.length && <p className="rooms-empty">لا توجد قاعات مطابقة للفلاتر الحالية.</p>}
           {totalPages > 1 && <div className="rooms-pagination"><span>صفحة {fmt.format(visiblePage)} من {fmt.format(totalPages)}</span><div><button type="button" disabled={visiblePage === 1} onClick={() => setPage(value => value - 1)} aria-label="الصفحة السابقة"><ChevronRight size={18} /></button><button type="button" disabled={visiblePage === totalPages} onClick={() => setPage(value => value + 1)} aria-label="الصفحة التالية"><ChevronLeft size={18} /></button></div></div>}
         </section>

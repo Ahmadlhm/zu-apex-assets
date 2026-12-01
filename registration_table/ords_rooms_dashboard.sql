@@ -1,7 +1,8 @@
 -- Install in the REGIST schema through APEX SQL Scripts.
 -- Read-only inventory from ROOM_BUILDING_VIEW; no room rows are changed.
 -- The view itself limits the result to ACTIVE = 1. Publish only the fields
--- needed for the dashboard: room code, capacity, building and room type.
+-- needed for the dashboard: room code, capacity, building, room type and
+-- requested presentation equipment. Internal notes remain excluded.
 DECLARE
   v_schema VARCHAR2(128) := SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA');
   v_view_count PLS_INTEGER;
@@ -36,7 +37,11 @@ BEGIN
              ZU_BUILDING_ID AS building_id,
              BUILD_DESC AS building_name,
              LAB_ROOM_ID AS room_type_id,
-             LAB_ROOM_DESC AS room_type_name
+             LAB_ROOM_DESC AS room_type_name,
+             SCREEN_TYPE_ID AS screen_type_id,
+             SCREEN_DESC AS screen_type_name,
+             CAMERA AS camera,
+             DATA_SHOW AS data_show
       FROM ROOM_BUILDING_VIEW
       ORDER BY ZU_BUILDING_ID NULLS LAST, CODE
     ~'

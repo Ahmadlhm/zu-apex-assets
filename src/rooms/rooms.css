@@ -61,10 +61,9 @@
 .rooms-type-list b { font-size:18px; }
 .rooms-type-dot { width:10px; height:10px; border-radius:50%; background:#8c9aa3; }
 .rooms-type-classroom { background:#719443; }.rooms-type-lab { background:#bd8730; }.rooms-type-computer-lab { background:#9a6ab2; }
-.rooms-type-note { margin:17px 2px 0; color:var(--rooms-muted); font-size:12px; line-height:1.6; }
 .rooms-table-card { margin-top:12px; }
 .rooms-table-scroll { width:100%; overflow-x:auto; }
-.rooms-table-card table { width:100%; border-collapse:collapse; text-align:right; }
+.rooms-table-card table { width:100%; min-width:940px; border-collapse:collapse; text-align:right; }
 .rooms-table-card thead { background:var(--rooms-bg); }
 .rooms-table-card th,.rooms-table-card td { padding:11px 12px; border-bottom:1px solid var(--rooms-border); font-size:13px; }
 .rooms-table-card th { font-weight:800; }
