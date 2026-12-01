@@ -12,7 +12,7 @@ The `#rooms` route reads the live, active-room inventory from `REGIST.ROOM_BUILD
 
 The view includes all active spaces, including records without a room type. The dashboard groups `LAB_ROOM_ID` 1 as classroom, 2 as laboratory, 3 as computer laboratory, and NULL/other as unspecified. Capacity is the sum for **all currently displayed spaces**, including unspecified ones with a recorded capacity.
 
-The room directory shows code, building, category, and capacity. Selecting a room opens its screen type (`SCREEN_DESC` or `0` when blank), camera status (1, 0, or NULL), and `Data Show` (`يوجد` for 1, `لا يوجد` for 0 or NULL). Equipment counts above the directory are calculated from the currently filtered rooms. The client requires these fields in the ORDS response so an older handler cannot silently mislabel equipment.
+The room directory shows code, building, category, and capacity. Selecting a room opens compact equipment details: screen type (`لا يوجد` when `SCREEN_TYPE_ID = 0` or the description is blank/`0`), camera status (1, 0, or NULL), and `Data Show` (`يوجد` for 1, `لا يوجد` for 0 or NULL). Space and equipment counts share a compact grid and are calculated from the currently filtered rooms. The client requires these fields in the ORDS response so an older handler cannot silently mislabel equipment.
 
 ## Verification on 2026-12-01
 

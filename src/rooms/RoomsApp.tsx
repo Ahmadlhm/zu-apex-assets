@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { Building2, ChevronLeft, ChevronRight, DoorOpen, House, Monitor, Moon, RefreshCw, RotateCcw, Search, Sun, Users } from 'lucide-react'
+import { Building2, Camera, ChevronLeft, ChevronRight, DoorOpen, House, Monitor, Moon, Projector, RefreshCw, RotateCcw, Search, Sun, Users } from 'lucide-react'
 import logo from '../../logo/zarqa_logo.png'
 import { dashboardHref } from '../navigation'
 import { useDisplayMode } from '../displayMode'
@@ -22,7 +22,8 @@ function equipmentLabel(value: number | null) {
   if (value === 0) return 'لا'
   return 'غير مسجل'
 }
-function screenLabel(room: Room) { return room.screenTypeName || '0' }
+function hasScreen(room: Room) { return room.screenTypeId !== 0 && room.screenTypeName !== '' && room.screenTypeName !== '0' }
+function screenLabel(room: Room) { return hasScreen(room) ? room.screenTypeName : 'لا يوجد' }
 function dataShowLabel(value: number | null) { return value === 1 ? 'يوجد' : 'لا يوجد' }
 
 export default function RoomsApp() {
@@ -113,7 +114,7 @@ export default function RoomsApp() {
   const categoryCounts = Object.fromEntries(categories.map(key => [key, filtered.filter(room => roomCategory(room) === key).length])) as Record<RoomCategory, number>
   const seats = filtered.reduce((total, room) => total + seatCount(room), 0)
   const equipmentCounts = filtered.reduce((counts, room) => {
-    if (room.screenTypeName) counts.screens++
+    if (hasScreen(room)) counts.screens++
     if (room.camera === 1) counts.cameras++
     else if (room.camera === null) counts.cameraUnknown++
     if (room.dataShow === 1) counts.dataShows++
@@ -160,18 +161,15 @@ export default function RoomsApp() {
       {error && <div className="rooms-alert" role="alert">{error} {rooms && 'البيانات المعروضة من آخر قراءة ناجحة.'}</div>}
       {!rooms && loading && <div className="rooms-loading" role="status">جارٍ تحميل بيانات القاعات والمختبرات…</div>}
       {rooms && <>
-        <section className="rooms-kpis" aria-label="ملخص المساحات">
+        <section className="rooms-kpis" aria-label="ملخص المساحات والتجهيزات المطابقة للفلاتر">
           <div className="rooms-kpi rooms-kpi-total"><DoorOpen size={23} /><span>إجمالي المساحات</span><strong>{fmt.format(filtered.length)}</strong></div>
           <div className="rooms-kpi rooms-kpi-class"><Building2 size={23} /><span>القاعات</span><strong>{fmt.format(categoryCounts.classroom)}</strong></div>
           <div className="rooms-kpi rooms-kpi-lab"><DoorOpen size={23} /><span>المختبرات</span><strong>{fmt.format(categoryCounts.lab)}</strong></div>
           <div className="rooms-kpi rooms-kpi-computer"><Monitor size={23} /><span>مختبرات الحاسوب</span><strong>{fmt.format(categoryCounts['computer-lab'])}</strong></div>
           <div className="rooms-kpi rooms-kpi-seats"><Users size={23} /><span>سعة المساحات المعروضة</span><strong>{fmt.format(seats)}</strong></div>
-        </section>
-
-        <section className="rooms-equipment-summary" aria-label="أعداد تجهيزات الأماكن المطابقة للفلاتر">
-          <div className="rooms-equipment-count"><span>شاشات</span><strong>{fmt.format(equipmentCounts.screens)}</strong><small>بدون شاشة مسجلة: {fmt.format(filtered.length - equipmentCounts.screens)}</small></div>
-          <div className="rooms-equipment-count"><span>كاميرات</span><strong>{fmt.format(equipmentCounts.cameras)}</strong><small>لا يوجد: {fmt.format(filtered.length - equipmentCounts.cameras - equipmentCounts.cameraUnknown)}{equipmentCounts.cameraUnknown > 0 && ` · غير مسجل: ${fmt.format(equipmentCounts.cameraUnknown)}`}</small></div>
-          <div className="rooms-equipment-count"><span dir="ltr">Data Show</span><strong>{fmt.format(equipmentCounts.dataShows)}</strong><small>لا يوجد: {fmt.format(filtered.length - equipmentCounts.dataShows)}</small></div>
+          <div className="rooms-kpi rooms-kpi-equipment rooms-kpi-screen"><Monitor size={23} /><span>شاشات</span><strong>{fmt.format(equipmentCounts.screens)}</strong><small>لا يوجد: {fmt.format(filtered.length - equipmentCounts.screens)}</small></div>
+          <div className="rooms-kpi rooms-kpi-equipment rooms-kpi-camera"><Camera size={23} /><span>كاميرات</span><strong>{fmt.format(equipmentCounts.cameras)}</strong><small>لا يوجد: {fmt.format(filtered.length - equipmentCounts.cameras - equipmentCounts.cameraUnknown)}{equipmentCounts.cameraUnknown > 0 && ` · غير مسجل: ${fmt.format(equipmentCounts.cameraUnknown)}`}</small></div>
+          <div className="rooms-kpi rooms-kpi-equipment rooms-kpi-projector"><Projector size={23} /><span dir="ltr">Data Show</span><strong>{fmt.format(equipmentCounts.dataShows)}</strong><small>لا يوجد: {fmt.format(filtered.length - equipmentCounts.dataShows)}</small></div>
         </section>
 
         <div className="rooms-content-grid">
@@ -189,7 +187,7 @@ export default function RoomsApp() {
 
         <section className="rooms-card rooms-table-card" aria-labelledby="rooms-table-title">
           <div className="rooms-section-head"><div><h2 id="rooms-table-title">دليل القاعات والمختبرات</h2><p>اضغط على رمز المكان لعرض تجهيزاته</p></div><span className="rooms-count">{fmt.format(filtered.length)} نتيجة</span></div>
-          <div className="rooms-table-scroll"><table><thead><tr><th scope="col">رمز المكان</th><th scope="col">المبنى</th><th scope="col">النوع</th><th scope="col">السعة</th></tr></thead><tbody>{tableRows.map(room => <Fragment key={room.code}><tr className={`rooms-data-row${selectedCode === room.code ? ' rooms-row-open' : ''}`} onClick={() => setSelectedCode(value => value === room.code ? null : room.code)}><th scope="row"><button type="button" className="rooms-room-button" aria-label={`تفاصيل المكان ${room.code}`} aria-expanded={selectedCode === room.code} onClick={event => { event.stopPropagation(); setSelectedCode(value => value === room.code ? null : room.code) }}>{room.code}{selectedCode === room.code ? <ChevronRight size={15} aria-hidden="true" /> : <ChevronLeft size={15} aria-hidden="true" />}</button></th><td>{buildingLabel(room)}</td><td><span className={`rooms-badge rooms-badge-${roomCategory(room)}`}>{room.roomTypeName || categoryLabel[roomCategory(room)]}</span></td><td>{room.capacity === null ? '—' : fmt.format(room.capacity)}</td></tr>{selectedCode === room.code && <tr className="rooms-detail-row"><td colSpan={4}><div className="rooms-detail-grid"><div><span>نوع الشاشة</span><strong dir="ltr">{screenLabel(room)}</strong></div><div><span>الكاميرا</span><strong>{equipmentLabel(room.camera)}</strong></div><div><span dir="ltr">Data Show</span><strong>{dataShowLabel(room.dataShow)}</strong></div></div></td></tr>}</Fragment>)}</tbody></table></div>
+          <div className="rooms-table-scroll"><table><thead><tr><th scope="col">رمز المكان</th><th scope="col">المبنى</th><th scope="col">النوع</th><th scope="col">السعة</th></tr></thead><tbody>{tableRows.map(room => <Fragment key={room.code}><tr className={`rooms-data-row${selectedCode === room.code ? ' rooms-row-open' : ''}`} onClick={() => setSelectedCode(value => value === room.code ? null : room.code)}><th scope="row"><button type="button" className="rooms-room-button" aria-label={`تفاصيل المكان ${room.code}`} aria-expanded={selectedCode === room.code} onClick={event => { event.stopPropagation(); setSelectedCode(value => value === room.code ? null : room.code) }}>{room.code}{selectedCode === room.code ? <ChevronRight size={15} aria-hidden="true" /> : <ChevronLeft size={15} aria-hidden="true" />}</button></th><td>{buildingLabel(room)}</td><td><span className={`rooms-badge rooms-badge-${roomCategory(room)}`}>{room.roomTypeName || categoryLabel[roomCategory(room)]}</span></td><td>{room.capacity === null ? '—' : fmt.format(room.capacity)}</td></tr>{selectedCode === room.code && <tr className="rooms-detail-row"><td colSpan={4}><div className="rooms-detail-grid"><div><span>نوع الشاشة</span><strong dir="auto">{screenLabel(room)}</strong></div><div><span>الكاميرا</span><strong>{equipmentLabel(room.camera)}</strong></div><div><span dir="ltr">Data Show</span><strong>{dataShowLabel(room.dataShow)}</strong></div></div></td></tr>}</Fragment>)}</tbody></table></div>
           {!filtered.length && <p className="rooms-empty">لا توجد قاعات مطابقة للفلاتر الحالية.</p>}
           {totalPages > 1 && <div className="rooms-pagination"><span>صفحة {fmt.format(visiblePage)} من {fmt.format(totalPages)}</span><div><button type="button" disabled={visiblePage === 1} onClick={() => { setPage(value => value - 1); setSelectedCode(null) }} aria-label="الصفحة السابقة"><ChevronRight size={18} /></button><button type="button" disabled={visiblePage === totalPages} onClick={() => { setPage(value => value + 1); setSelectedCode(null) }} aria-label="الصفحة التالية"><ChevronLeft size={18} /></button></div></div>}
         </section>
