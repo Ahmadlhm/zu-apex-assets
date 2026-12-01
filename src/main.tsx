@@ -1,13 +1,14 @@
 import { StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { GatesApp, Home, RegistrationApp } from './routes'
+import { GatesApp, Home, RegistrationApp, RoomsApp } from './routes'
 import './index.css'
 
 function getPage() {
   const requestedPage = location.hash.replace(/^#\/?/, '')
-  if (requestedPage === 'home' || requestedPage === 'gates' || requestedPage === 'registration') return requestedPage
+  if (requestedPage === 'home' || requestedPage === 'gates' || requestedPage === 'registration' || requestedPage === 'rooms') return requestedPage
   return location.pathname.startsWith('/registration') ? 'registration'
-    : location.pathname.startsWith('/gates') ? 'gates' : 'home'
+    : location.pathname.startsWith('/gates') ? 'gates'
+      : location.pathname.startsWith('/rooms') ? 'rooms' : 'home'
 }
 
 function DashboardRouter() {
@@ -19,7 +20,7 @@ function DashboardRouter() {
     return () => window.removeEventListener('hashchange', updatePage)
   }, [])
 
-  return page === 'registration' ? <RegistrationApp /> : page === 'gates' ? <GatesApp /> : <Home />
+  return page === 'registration' ? <RegistrationApp /> : page === 'gates' ? <GatesApp /> : page === 'rooms' ? <RoomsApp /> : <Home />
 }
 
 createRoot(document.getElementById('root')!).render(

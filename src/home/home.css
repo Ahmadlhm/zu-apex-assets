@@ -28,6 +28,7 @@
 .home-theme[aria-pressed="true"] { background:#ffffff38; border-color:#ffffffa0; }
 .home-gates { --card-accent:#307bab; }
 .home-registration { --card-accent:#688d43; }
+.home-rooms { --card-accent:#aa7a34; }
 .home-card-icon { width:58px; height:58px; display:grid; place-items:center; border-radius:16px; background:color-mix(in srgb,var(--card-accent) 12%,var(--home-card)); color:var(--card-accent); }
 .home-card-copy { display:flex; flex-direction:column; gap:10px; margin-top:29px; }
 .home-card-copy strong { font-size:23px; font-weight:800; }

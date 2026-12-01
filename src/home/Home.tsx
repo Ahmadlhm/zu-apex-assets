@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, DoorOpen, GraduationCap, LogOut, Monitor, Moon, Sun } from 'lucide-react'
+import { ArrowLeft, Building2, DoorOpen, GraduationCap, LogOut, Monitor, Moon, Sun } from 'lucide-react'
 import logo from '../../logo/zarqa_logo.png'
 import { dashboardHref } from '../navigation'
 import { useDisplayMode } from '../displayMode'
@@ -44,6 +44,14 @@ const dashboards = [
     icon: GraduationCap,
     className: 'home-registration',
     tags: copy.registrationTags,
+  },
+  {
+    page: 'rooms' as const,
+    title: 'لوحة القاعات والمختبرات',
+    description: 'استكشف القاعات والمختبرات الفعّالة وسعتها وتصنيفها حسب المبنى، مع تحديث مباشر وشهري.',
+    icon: Building2,
+    className: 'home-rooms',
+    tags: ['القاعات', 'المختبرات', 'المباني'],
   },
 ]
 
