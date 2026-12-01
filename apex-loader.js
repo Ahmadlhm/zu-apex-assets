@@ -14,7 +14,7 @@
   if (pageUrl.searchParams.has('page')) {
     const requestedPage = pageUrl.searchParams.get('page')
     pageUrl.searchParams.delete('page')
-    if (!pageUrl.hash && ['home', 'gates', 'registration'].includes(requestedPage)) {
+    if (!pageUrl.hash && ['home', 'gates', 'registration', 'rooms'].includes(requestedPage)) {
       pageUrl.hash = requestedPage
     }
     window.location.replace(pageUrl.href)
@@ -23,7 +23,7 @@
 
   const base = new URL('.', currentScript.src)
   const assets = new URL('assets/', base)
-  const cssFiles = ['main.css', 'main2.css', 'main3.css']
+  const cssFiles = ['main.css', 'main2.css', 'main3.css', 'main4.css']
 
   const mount = () => {
     const root = document.getElementById('root') ?? document.createElement('div')
