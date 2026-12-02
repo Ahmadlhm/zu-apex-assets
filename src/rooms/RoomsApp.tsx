@@ -140,16 +140,8 @@ export default function RoomsApp() {
     </header>
 
     <main className="rooms-wrap rooms-main">
-      <section className="rooms-toolbar" aria-label="تحديث البيانات">
-        <div><strong>مساحات الجامعة الفعّالة</strong></div>
-        <div className="rooms-refresh-group">
-          {updated && <span className="rooms-updated">آخر قراءة: {timeFmt.format(updated)}</span>}
-          <button type="button" onClick={refreshNow} disabled={loading}><RefreshCw size={17} className={loading ? 'rooms-spinning' : ''} />{loading ? 'جارٍ التحديث' : 'تحديث الآن'}</button>
-        </div>
-      </section>
-
       <section className="rooms-filters" aria-labelledby="rooms-filter-title">
-        <div className="rooms-section-head"><div><h2 id="rooms-filter-title">تصفية القاعات</h2><p>ابحث عن قاعة أو اختر المبنى والنوع والسعة الدنيا.</p></div><button type="button" className="rooms-reset" onClick={reset}><RotateCcw size={15} /> إعادة تعيين</button></div>
+        <div className="rooms-section-head"><div><h2 id="rooms-filter-title">تصفية القاعات</h2><p>ابحث عن قاعة أو اختر المبنى والنوع والسعة الدنيا.</p></div><div className="rooms-filter-actions"><button type="button" className="rooms-refresh-button" onClick={refreshNow} disabled={loading}><RefreshCw size={17} className={loading ? 'rooms-spinning' : ''} />{loading ? 'جارٍ التحديث' : 'تحديث الآن'}</button>{updated && <span className="rooms-updated">آخر قراءة: {timeFmt.format(updated)}</span>}<button type="button" className="rooms-reset" onClick={reset}><RotateCcw size={15} /> إعادة تعيين</button></div></div>
         <div className="rooms-filter-grid">
           <label><span>المبنى</span><select value={building} onChange={event => updateBuilding(event.target.value)}><option value="">كل المباني</option>{buildings.map(item => <option key={item.key} value={item.key}>{item.name}</option>)}</select></label>
           <label><span>نوع المكان</span><select value={category} onChange={event => updateCategory(event.target.value)}><option value="">كل الأنواع</option>{categories.map(key => <option key={key} value={key}>{categoryLabel[key]}</option>)}</select></label>
