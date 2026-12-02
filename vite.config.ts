@@ -20,7 +20,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         entryFileNames: 'assets/main.js',
-        chunkFileNames: 'assets/main.js',
+        // Keep older lazy chunks available while a browser still caches main.js.
+        chunkFileNames: 'assets/[name]-[hash].js',
         assetFileNames: 'assets/main.[ext]'
       }
     }

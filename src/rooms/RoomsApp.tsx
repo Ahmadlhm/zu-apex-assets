@@ -6,7 +6,7 @@ import { dashboardHref } from '../navigation'
 import { useDisplayMode } from '../displayMode'
 import { loadRooms } from './api'
 import type { Room } from './api'
-import { buildingLabel, categoryLabel, roomCategory, seatCount } from './model'
+import { buildingLabel, categoryLabel, isBusinessIncubatorRoom, roomCategory, seatCount } from './model'
 import type { RoomCategory } from './model'
 import './rooms.css'
 
@@ -17,7 +17,7 @@ const monthKey = () => monthFmt.format(new Date())
 const pageSize = 25
 const categories: RoomCategory[] = ['classroom', 'lab', 'computer-lab', 'unspecified']
 
-function buildingKey(room: Room) { return room.buildingId === null ? 'unknown' : String(room.buildingId) }
+function buildingKey(room: Room) { return isBusinessIncubatorRoom(room) ? 'business-incubator' : room.buildingId === null ? 'unknown' : String(room.buildingId) }
 function equipmentLabel(value: number | null) {
   if (value === 1) return 'نعم'
   if (value === 0) return 'لا'

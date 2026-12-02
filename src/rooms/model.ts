@@ -16,5 +16,6 @@ export const categoryLabel: Record<RoomCategory, string> = {
   unspecified: 'غير محدد',
 }
 
-export const buildingLabel = (room: Room) => room.buildingName || 'مبنى غير محدد'
+export const isBusinessIncubatorRoom = (room: Room) => /^\d+\s*ح$/u.test(room.code.trim())
+export const buildingLabel = (room: Room) => isBusinessIncubatorRoom(room) ? 'حاضنة الأعمال' : room.buildingName || 'مبنى غير محدد'
 export const seatCount = (room: Room) => room.capacity && room.capacity > 0 ? room.capacity : 0
