@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { Building2, Camera, ChevronLeft, ChevronRight, DoorOpen, House, Monitor, Moon, Projector, RefreshCw, RotateCcw, Search, Sun, Users } from 'lucide-react'
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
+import { Building2, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, DoorOpen, House, Monitor, Moon, Projector, RefreshCw, RotateCcw, Search, Sun, Users } from 'lucide-react'
 import logo from '../../logo/zarqa_logo.png'
 import { dashboardHref } from '../navigation'
 import { useDisplayMode } from '../displayMode'
@@ -25,6 +26,67 @@ function equipmentLabel(value: number | null) {
 function hasScreen(room: Room) { return room.screenTypeId !== 0 && room.screenTypeName !== '' && room.screenTypeName !== '0' }
 function screenLabel(room: Room) { return hasScreen(room) ? room.screenTypeName : 'لا يوجد' }
 function dataShowLabel(value: number | null) { return value === 1 ? 'يوجد' : 'لا يوجد' }
+
+type FilterOption = { value: string; label: string }
+function FilterDropdown({ label, value, options, onChange }: { label: string; value: string; options: FilterOption[]; onChange: (value: string) => void }) {
+  const id = useId()
+  const root = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const search = useRef<HTMLInputElement>(null)
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
+  const searchable = options.length > 10
+  const visible = query.trim() ? options.filter(option => option.label.toLocaleLowerCase('ar').includes(query.trim().toLocaleLowerCase('ar'))) : options
+  const selected = options.find(option => option.value === value)
+
+  useEffect(() => {
+    if (!open) return
+    const closeOutside = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false) }
+    document.addEventListener('pointerdown', closeOutside)
+    if (searchable) search.current?.focus()
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [open, searchable])
+
+  const choose = (option: FilterOption) => {
+    onChange(option.value)
+    setOpen(false)
+    setQuery('')
+    trigger.current?.focus()
+  }
+  const toggle = () => {
+    setActive(Math.max(0, options.findIndex(option => option.value === value)))
+    setQuery('')
+    setOpen(current => !current)
+  }
+  const onKeys = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && open) { event.preventDefault(); setOpen(false); trigger.current?.focus(); return }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      if (!open) { toggle(); return }
+      setActive(index => Math.max(0, Math.min(visible.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1))))
+    }
+    if (event.key === 'Enter' && open) {
+      event.preventDefault()
+      const option = visible[active]
+      if (option) choose(option)
+    }
+  }
+
+  return <div className={`rooms-filter-field rooms-dropdown${open ? ' is-open' : ''}`} ref={root} onKeyDown={onKeys}>
+    <span id={`${id}-label`}>{label}</span>
+    <button ref={trigger} type="button" className="rooms-dropdown-trigger" aria-labelledby={`${id}-label ${id}-value`} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-list` : undefined} onClick={toggle}>
+      <span id={`${id}-value`} className="rooms-dropdown-value">{selected?.label ?? 'اختر'}</span><ChevronDown size={17} aria-hidden="true" />
+    </button>
+    {open && <div className="rooms-dropdown-menu">
+      {searchable && <div className="rooms-dropdown-search"><Search size={16} aria-hidden="true" /><input ref={search} type="search" value={query} onChange={event => { setQuery(event.target.value); setActive(0) }} placeholder={`ابحث في ${label}`} aria-label={`ابحث في ${label}`} /></div>}
+      <div id={`${id}-list`} className="rooms-dropdown-options" role="listbox" aria-labelledby={`${id}-label`}>
+        {visible.map((option, index) => <button key={option.value} type="button" role="option" aria-selected={option.value === value} className={index === active ? 'is-active' : ''} onMouseEnter={() => setActive(index)} onClick={() => choose(option)}><span>{option.label}</span>{option.value === value && <Check size={15} aria-hidden="true" />}</button>)}
+        {!visible.length && <p className="rooms-dropdown-empty">لا توجد نتائج مطابقة.</p>}
+      </div>
+    </div>}
+  </div>
+}
 
 export default function RoomsApp() {
   const [rooms, setRooms] = useState<Room[] | null>(null)
@@ -143,8 +205,8 @@ export default function RoomsApp() {
       <section className="rooms-filters" aria-labelledby="rooms-filter-title">
         <div className="rooms-section-head"><div><h2 id="rooms-filter-title">تصفية القاعات</h2><p>ابحث عن قاعة أو اختر المبنى والنوع والسعة الدنيا.</p></div><div className="rooms-filter-actions"><button type="button" className="rooms-refresh-button" onClick={refreshNow} disabled={loading}><RefreshCw size={17} className={loading ? 'rooms-spinning' : ''} />{loading ? 'جارٍ التحديث' : 'تحديث الآن'}</button>{updated && <span className="rooms-updated">آخر قراءة: {timeFmt.format(updated)}</span>}<button type="button" className="rooms-reset" onClick={reset}><RotateCcw size={15} /> إعادة تعيين</button></div></div>
         <div className="rooms-filter-grid">
-          <label><span>المبنى</span><select value={building} onChange={event => updateBuilding(event.target.value)}><option value="">كل المباني</option>{buildings.map(item => <option key={item.key} value={item.key}>{item.name}</option>)}</select></label>
-          <label><span>نوع المكان</span><select value={category} onChange={event => updateCategory(event.target.value)}><option value="">كل الأنواع</option>{categories.map(key => <option key={key} value={key}>{categoryLabel[key]}</option>)}</select></label>
+          <FilterDropdown label="المبنى" value={building} onChange={updateBuilding} options={[{ value: '', label: 'كل المباني' }, ...buildings.map(item => ({ value: item.key, label: item.name }))]} />
+          <FilterDropdown label="نوع المكان" value={category} onChange={updateCategory} options={[{ value: '', label: 'كل الأنواع' }, ...categories.map(key => ({ value: key, label: categoryLabel[key] }))]} />
           <label><span>السعة الدنيا</span><input type="number" min="0" step="1" value={minimum} onChange={event => { setMinimum(event.target.value); setPage(1); setSelectedCode(null) }} placeholder="أي سعة" /></label>
           <label><span>بحث</span><div className="rooms-search"><Search size={17} /><input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(1); setSelectedCode(null) }} placeholder="رمز القاعة أو المبنى" /></div></label>
         </div>

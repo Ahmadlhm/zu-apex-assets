@@ -26,10 +26,30 @@
 .rooms-reset { display:flex; align-items:center; gap:5px; padding:8px 10px; border:1px solid var(--rooms-border); border-radius:9px; background:transparent; color:var(--rooms-muted); cursor:pointer; white-space:nowrap; }
 .rooms-reset:hover { color:var(--rooms-text); }
 .rooms-filter-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
-.rooms-filter-grid label { display:flex; flex-direction:column; gap:6px; min-width:0; }
-.rooms-filter-grid label > span { color:var(--rooms-muted); font-size:12px; font-weight:800; }
-.rooms-filter-grid select,.rooms-filter-grid input { width:100%; height:42px; padding:0 11px; border:1px solid var(--rooms-border); border-radius:10px; outline:0; background:var(--rooms-card); color:var(--rooms-text); }
-.rooms-filter-grid select:focus,.rooms-filter-grid input:focus,.rooms-search:focus-within { border-color:#307bab; box-shadow:0 0 0 3px #307bab22; }
+.rooms-filter-grid label,.rooms-filter-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.rooms-filter-grid label > span,.rooms-filter-field > span { color:var(--rooms-muted); font-size:12px; font-weight:800; }
+.rooms-filter-grid input { width:100%; height:42px; padding:0 11px; border:1px solid var(--rooms-border); border-radius:10px; outline:0; background:var(--rooms-card); color:var(--rooms-text); }
+.rooms-filter-grid input:focus,.rooms-search:focus-within { border-color:#307bab; box-shadow:0 0 0 3px #307bab22; }
+.rooms-dropdown { position:relative; }
+.rooms-dropdown.is-open { z-index:20; }
+.rooms-dropdown-trigger { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-width:0; height:42px; padding:0 11px; border:1px solid var(--rooms-border); border-radius:10px; background:var(--rooms-card); color:var(--rooms-text); text-align:right; cursor:pointer; transition:border-color .18s ease,box-shadow .18s ease,background .18s ease; }
+.rooms-dropdown-trigger:hover { border-color:#307bab; background:var(--rooms-bg); }
+.rooms-dropdown-trigger svg { flex:none; color:var(--rooms-muted); transition:transform .18s ease; }
+.rooms-dropdown.is-open .rooms-dropdown-trigger { border-color:#307bab; box-shadow:0 0 0 3px #307bab22; }
+.rooms-dropdown.is-open .rooms-dropdown-trigger svg { transform:rotate(180deg); color:#307bab; }
+.rooms-dropdown-value { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rooms-dropdown-menu { position:absolute; top:calc(100% + 7px); inset-inline-start:0; width:max(100%,260px); max-width:calc(100vw - 24px); padding:6px; border:1px solid var(--rooms-border); border-radius:13px; background:var(--rooms-card); box-shadow:0 16px 42px #102b402b; z-index:30; }
+.rooms-dropdown-search { display:flex; align-items:center; gap:7px; margin:2px 2px 7px; padding:0 10px; border:1px solid var(--rooms-border); border-radius:9px; color:var(--rooms-muted); background:var(--rooms-bg); }
+.rooms-dropdown-search input { min-width:0; height:37px; padding:0; border:0; outline:0; box-shadow:none; background:transparent; font-size:12px; }
+.rooms-dropdown-search input:focus { box-shadow:none; }
+.rooms-dropdown-options { max-height:285px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.rooms-dropdown-options button { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:37px; padding:7px 10px; border:0; border-radius:8px; background:transparent; color:var(--rooms-text); font-size:12px; line-height:1.5; text-align:right; cursor:pointer; }
+.rooms-dropdown-options button span { min-width:0; }
+.rooms-dropdown-options button:hover,.rooms-dropdown-options button.is-active { background:var(--rooms-bg); }
+.rooms-dropdown-options button[aria-selected=true] { background:#307bab22; color:#307bab; font-weight:800; }
+.rooms-dark .rooms-dropdown-options button[aria-selected=true] { color:#8fc8ed; }
+.rooms-dropdown-options button svg { flex:none; }
+.rooms-dropdown-empty { margin:0; padding:12px; color:var(--rooms-muted); font-size:12px; text-align:center; }
 .rooms-search { display:flex; align-items:center; gap:5px; padding-inline-start:10px; border:1px solid var(--rooms-border); border-radius:10px; color:var(--rooms-muted); }
 .rooms-search input { border:0; padding-inline-start:2px; }
 .rooms-search input:focus { box-shadow:none; }
