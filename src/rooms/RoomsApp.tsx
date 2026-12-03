@@ -166,7 +166,7 @@ export default function RoomsApp() {
       (!building || buildingKey(room) === building) &&
       (!category || roomCategory(room) === category) &&
       (minimum === '' || (room.capacity !== null && room.capacity >= min)) &&
-      (!search || `${room.code} ${buildingLabel(room)} ${room.roomTypeName} ${room.screenTypeName}`.toLocaleLowerCase('ar').includes(search))
+      (!search || room.code.toLocaleLowerCase('ar').includes(search))
     )
   }, [rooms, building, category, minimum, query])
 
@@ -208,7 +208,7 @@ export default function RoomsApp() {
           <FilterDropdown label="المبنى" value={building} onChange={updateBuilding} options={[{ value: '', label: 'كل المباني' }, ...buildings.map(item => ({ value: item.key, label: item.name }))]} />
           <FilterDropdown label="نوع المكان" value={category} onChange={updateCategory} options={[{ value: '', label: 'كل الأنواع' }, ...categories.map(key => ({ value: key, label: categoryLabel[key] }))]} />
           <label><span>السعة الدنيا</span><input type="number" min="0" step="1" value={minimum} onChange={event => { setMinimum(event.target.value); setPage(1); setSelectedCode(null) }} placeholder="أي سعة" /></label>
-          <label><span>بحث</span><div className="rooms-search"><Search size={17} /><input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(1); setSelectedCode(null) }} placeholder="رمز القاعة أو المبنى" /></div></label>
+          <label><span>بحث</span><div className="rooms-search"><Search size={17} /><input type="search" value={query} onChange={event => { setQuery(event.target.value); setPage(1); setSelectedCode(null) }} placeholder="رمز القاعة" aria-label="البحث برمز القاعة" /></div></label>
         </div>
       </section>
 
